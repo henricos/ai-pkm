@@ -22,130 +22,35 @@ npm install
 
 ---
 
-## 2. Configuração do `.env.local`
+## 2. Configuração de desenvolvimento
 
-Copie o arquivo de template e preencha com valores reais:
+A configuração de dev fica em `.env.development`, **versionado de propósito**: o `npm run dev`
+o carrega sozinho e não há nada para copiar ou preencher. Ele só contém valores locais
+descartáveis. Segredos reais nunca entram nele: exporte-os no seu shell e, se precisar,
+referencie-os como `VAR=${VAR}`.
 
-```bash
-cp .env.example .env.local
-```
-
-O arquivo `.env.local` **nunca deve ser commitado** — já está no `.gitignore`.
-
-### Variáveis obrigatórias
-
-Abra `.env.local` e preencha cada variável:
-
-#### `PKM_PATH`
-
-Path absoluto para o diretório raiz do repositório `pkm`.
-
-```env
-PKM_PATH=/home/user/pkm
-```
-
-> **Importante:** deve ser sempre um caminho absoluto. Caminhos relativos funcionam
-> apenas quando o `cwd` é a raiz do projeto, mas quebram em outros contextos.
-> Se o `pkm/` está montado na raiz do projeto, use `$(pwd)/pkm` para obter o
-> caminho absoluto, ou informe o path completo diretamente.
-
-#### `INDEX_PATH`
-
-Path absoluto para o diretório `index/` consumido pela aplicação.
-
-```env
-INDEX_PATH=/home/user/ai-pkm/index
-```
-
-Em **produção/container**, este path deve ser configurado explicitamente para o diretório
-externo que acompanha o refresh do `pkm`.
-
-Em **dev local**, a aplicação usa por padrão `index/` dentro da raiz versionada do projeto
-quando `INDEX_PATH` não é informado. Esse fallback existe apenas para ergonomia local e
-não substitui o contrato real de runtime.
-
-#### `AUTH_USERNAME`
-
-Nome de usuário para login na interface web.
-
-```env
-AUTH_USERNAME=curator
-```
-
-Pode ser qualquer string. Escolha um valor que você vá lembrar.
-
-#### `AUTH_PASSWORD`
-
-Senha para login na interface web.
-
-```env
-AUTH_PASSWORD=senha_segura_aqui
-```
-
-Mínimo 8 caracteres. **Não use o valor de exemplo** — escolha uma senha real.
-
-> **Aviso de segurança:** A comparação de credenciais é feita por igualdade de
-> string simples. Isso é suficiente para uso local/dev single-user. Não exponha
-> esta aplicação publicamente sem adicionar rate limiting e hashing de senha.
-
-#### `NEXTAUTH_SECRET`
-
-Chave secreta usada para assinar os cookies de sessão JWT. Deve ter no mínimo 32
-caracteres aleatórios.
-
-Gere um valor seguro com:
+O único passo manual é ligar o repositório de conteúdo à raiz do projeto. Com o `pkm` clonado
+ao lado do `ai-pkm`:
 
 ```bash
-openssl rand -base64 32
+ln -s ../pkm pkm
 ```
 
-```env
-NEXTAUTH_SECRET=<cole-o-valor-gerado-aqui>
-```
+### Variáveis
 
-> **Aviso de segurança:** Nunca use um valor previsível ou curto para o
-> `NEXTAUTH_SECRET`. A segurança dos cookies de sessão depende diretamente da
-> entropia desta chave.
+| Variável | Valor em dev | Observação |
+|---|---|---|
+| `AUTH_USERNAME` / `AUTH_PASSWORD` | `dev` / `dev-password` | Login local; a senha exige no mínimo 8 caracteres |
+| `NEXTAUTH_SECRET` | valor descartável | Assina o cookie de sessão; no mínimo 32 caracteres |
+| `APP_BASE_PATH` | `/pkm` | Prefixo de rota |
+| `NEXTAUTH_URL` | `http://localhost:3000/pkm` | O pathname deve ser igual a `APP_BASE_PATH` |
+| `PKM_PATH` | `${PWD}/pkm` | Caminho absoluto exigido; `PWD` é a raiz do projeto no `npm run dev` |
+| `INDEX_PATH` | ausente | Em dev usa `./index`; em produção é obrigatória |
 
-#### `NEXTAUTH_URL`
+Para trocar um valor só na sua máquina, exporte a variável no shell: o ambiente prevalece sobre
+o arquivo.
 
-URL base da aplicação, incluindo o prefixo de rota. Para desenvolvimento local:
-
-```env
-NEXTAUTH_URL=http://localhost:3000/pkm
-```
-
-> **Nota:** O pathname de `NEXTAUTH_URL` deve terminar com o mesmo valor de
-> `APP_BASE_PATH`. Com `APP_BASE_PATH=/pkm`, use `NEXTAUTH_URL=http://localhost:3000/pkm`.
-> Esta aplicação usa NextAuth v5 (Auth.js). O nome `NEXTAUTH_URL` é mantido por
-> compatibilidade — Auth.js v5 também aceita `AUTH_URL`.
-
-#### `APP_BASE_PATH`
-
-Prefixo de rota da aplicação. Em desenvolvimento local, deve ser `/pkm`.
-
-```env
-APP_BASE_PATH=/pkm
-```
-
-> **Importante:** `APP_BASE_PATH` e `NEXTAUTH_URL` devem estar sincronizados.
-> O pathname de `NEXTAUTH_URL` deve terminar com o mesmo valor de `APP_BASE_PATH`.
-> Se divergirem, a aplicação recusa iniciar com mensagem explicando o problema.
-
----
-
-### Exemplo de `.env.local` preenchido
-
-```env
-PKM_PATH=/home/user/pkm
-# Opcional em dev se você roda a app da raiz do ai-pkm
-INDEX_PATH=/home/user/ai-pkm/index
-AUTH_USERNAME=curator
-AUTH_PASSWORD=minha_senha_local_segura
-NEXTAUTH_SECRET=Xk3mP9rQ2vL7nT4wJ8eA1bC6dF0hI5jK
-NEXTAUTH_URL=http://localhost:3000/pkm
-APP_BASE_PATH=/pkm
-```
+> **Produção** não usa este arquivo. As variáveis vêm do `compose.yaml`, com credenciais próprias.
 
 ---
 
@@ -186,7 +91,7 @@ Este fluxo existe para desenvolvimento local. Para runtime empacotado via `docke
 
 1. Abra `http://localhost:3000/pkm` no navegador
 2. Sem sessão ativa, deve redirecionar automaticamente para `/pkm/login`
-3. Na tela de login, insira as credenciais configuradas no `.env.local`
+3. Na tela de login, entre com `dev` / `dev-password` (definidos no `.env.development`)
 4. Após login bem-sucedido, você verá a home autenticada com a lista de tópicos do PKM
 
 ---
@@ -203,7 +108,7 @@ Esta aplicação foi projetada para uso **local/dev single-user**:
   - HTTPS com `secure=true` nos cookies (configurar `NEXTAUTH_URL` com `https://`)
 - **`NEXTAUTH_SECRET`:** deve ter ≥ 32 caracteres aleatórios. Use `openssl rand -base64 32`.
   Nunca use valor previsível.
-- **`.env.local`:** nunca commitar este arquivo. Ele já está no `.gitignore`.
+- **`.env.development`:** é público e versionado. Nunca escreva nele uma credencial real nem reutilize seus valores fora de dev.
 
 ---
 
@@ -211,14 +116,14 @@ Esta aplicação foi projetada para uso **local/dev single-user**:
 
 ### `NEXTAUTH_SECRET é obrigatório` ao subir
 
-O arquivo `.env.local` não foi criado ou a variável `NEXTAUTH_SECRET` está ausente.
-Confirme que você copiou `.env.example` para `.env.local` e preencheu as variáveis obrigatórias.
+O `.env.development` só é carregado por `npm run dev`. Em `npm run build` e `npm start`, as
+variáveis precisam vir do ambiente.
 
 ### Erro de sincronia: `APP_BASE_PATH=/pkm` mas `NEXTAUTH_URL` não termina em `/pkm`
 
 A aplicação valida que o pathname de `NEXTAUTH_URL` coincide com `APP_BASE_PATH`.
 Se você ver uma mensagem como `NEXTAUTH_URL deve terminar com APP_BASE_PATH`, corrija
-o `.env.local` para garantir sincronia:
+o `.env.development` para garantir sincronia:
 
 ```env
 # CORRETO — pathname de NEXTAUTH_URL deve terminar em /pkm
@@ -243,7 +148,8 @@ a partir do repositório `pkm`.
 
 ### `PKM_PATH inválido` ou tópicos não aparecem
 
-Verifique que `PKM_PATH` é um caminho absoluto válido e que o diretório existe.
+Verifique que o symlink `pkm` existe na raiz do projeto e aponta para o repositório `pkm`, e que
+o `npm run dev` foi iniciado a partir da raiz.
 Caminhos relativos como `pkm` ou `./pkm` podem funcionar em dev mas quebram em
 outros contextos. Use sempre o path completo.
 

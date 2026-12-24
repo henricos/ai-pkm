@@ -12,9 +12,9 @@ build/
 # Environment variables
 .env
 .env.*
-!.env.example
-!.env.compose.example
-.env.local
+# .env.development is versioned on purpose: committed dev-only defaults, never
+# real secrets. Real secrets come from the developer's own shell environment.
+!.env.development
 
 # Database
 *.db

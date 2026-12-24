@@ -94,7 +94,7 @@ cada um com papel diferente:
 
 | Lugar | Arquivo | Tipo | Valor padrão |
 |-------|---------|------|--------------|
-| Desenvolvimento local | `.env` / `.env.local` | Variável de ambiente runtime | `APP_BASE_PATH=/pkm` |
+| Desenvolvimento local | `.env.development` (versionado) | Variável de ambiente runtime | `APP_BASE_PATH=/pkm` |
 | Build da imagem Docker | `.github/workflows/release-ghcr.yml` (build-arg) | Baked no build, hardcoded | `APP_BASE_PATH=/pkm` |
 | Runtime do container | `compose.yaml` (environment) | Variável de ambiente runtime | `APP_BASE_PATH=/pkm` |
 

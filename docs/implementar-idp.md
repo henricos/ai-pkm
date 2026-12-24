@@ -135,20 +135,20 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 > `resource_access` e o check no `session` callback — o Keycloak já bloqueia usuários
 > não cadastrados no realm antes de emitir qualquer token.
 
-### 3. `.env.example`
+### 3. `.env.development`
 
 Conteúdo atualizado:
 
 ```dotenv
 # Obrigatórias
-PKM_PATH=/absolute/path/to/your/pkm
-NEXTAUTH_SECRET=string_aleatoria_minimo_32_chars
+PKM_PATH=${PWD}/pkm
+NEXTAUTH_SECRET=valor_descartavel_de_dev_minimo_32_chars
 NEXTAUTH_URL=http://localhost:3000/pkm
 APP_BASE_PATH=/pkm
 
 # Keycloak OIDC
 KEYCLOAK_CLIENT_ID=ai-pkm
-KEYCLOAK_CLIENT_SECRET=client_secret_do_painel_keycloak
+KEYCLOAK_CLIENT_SECRET=${KEYCLOAK_CLIENT_SECRET}
 KEYCLOAK_ISSUER=https://id.caramello.cloud/realms/caramello
 
 # Opcionais
